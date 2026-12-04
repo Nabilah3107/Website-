@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nabilah Pratiwi. S — Portofolio &amp; Lab Computational Complexity</title>
+
+  <!-- ============================================================
+       LIBRARY LUAR (butuh internet)
+       - Tailwind : untuk styling cepat lewat class (contoh: "text-white")
+       - Fonts    : JetBrains Mono (gaya kode) & Plus Jakarta Sans (teks)
+       - FontAwesome : kumpulan ikon (<i class="fa-solid fa-user">)
+       ============================================================ -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    // Mendaftarkan font ke Tailwind: class "font-mono" & "font-sans"
+    tailwind.config = {
+      theme: { extend: { fontFamily: {
+        sans: ['Plus Jakarta Sans', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace']
+      } } }
+    }
+  </script>
+
+  <style>
+    /* ============================================================
+       CSS — TAMPILAN / DESAIN
+       ============================================================ */
+
+    /* ---------- 1. WARNA UTAMA (ubah warna web di sini saja) ---------- */
+    :root {
+      --sx: 50vw;        /* posisi sorotan kursor (otomatis diisi JS) */
+      --sy: 30vh;
+      --b:  #38bdf8;     /* biru utama */
+      --b2: #0ea5e9;     /* biru kedua */
+      --cy: #22d3ee;     /* cyan (aksen terang) */
+      --ink: #e2eefb;    /* warna teks biasa */
+      --mut: #8aa4c2;    /* warna teks redup / keterangan */
+    }
+
+    /* ---------- 2. DASAR HALAMAN ---------- */
+    html, body {
+      background: #03060d;                         /* latar hitam kebiruan */
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    ::selection { background: #0ea5e9; color: #000; }   /* warna saat teks diblok */
+
+    /* ---------- 3. EFEK LATAR ---------- */
+    /* Garis grid yang menyala di sekitar kursor */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(56,189,248,.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,.09) 1px, transparent 1px);
+      background-size: 38px 38px;                  /* ukuran kotak grid */
+      -webkit-mask-image: radial-gradient(circle 280px at var(--sx) var(--sy), #000, rgba(0,0,0,.12) 70%);
+              mask-image: radial-gradient(circle 280px at var(--sx) var(--sy), #000, rgba(0,0,0,.12) 70%);
+    }
+    /* Garis tipis seperti layar monitor lama (hapus blok ini jika tidak suka) */
+    .scan {
+      position: fixed; inset: 0; z-index: 50; pointer-events: none;
+      background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.14) 3px);
+      mix-blend-mode: multiply;
+    }
+
+    /* ---------- 4. KARTU (kotak konten) ---------- */
+    .card {
+      background: rgba(7,15,30,.78);
+      border: 1px solid rgba(56,189,248,.22);
+      border-radius: 1rem;
+      backdrop-filter: blur(8px);
+      transition: .25s;
+    }
+    .card:hover {                                   /* efek glow saat di-hover */
+      border-color: var(--b);
+      box-shadow: 0 0 24px -4px rgba(14,165,233,.5);
+    }
+
+    /* ---------- 5. TEKS ---------- */
+    /* Label kecil bergaya terminal, contoh: "> PROFIL" */
+    .lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--b); font-weight: 700;
+    }
+    .lbl:before { content: "> "; }
+    /* Judul besar tiap halaman */
+    h2.t {
+      font-size: 1.9rem; font-weight: 800; color: #fff;
+      text-shadow: 0 0 18px rgba(14,165,233,.55);
+    }
+    .mut { color: var(--mut); }                     /* teks redup */
+
+    /* Efek glitch (bergetar) saat judul di-hover */
+    .glitch:hover { animation: gl .4s steps(2) 2; }
+    @keyframes gl {
+      0%   { transform: translate(0); }
+      25%  { transform: translate(-2px,1px); text-shadow: 2px 0 #f0f, -2px 0 #0ff; }
+      75%  { transform: translate(2px,-1px); text-shadow: -2px 0 #f0f, 2px 0 #0ff; }
+      100% { transform: none; }
+    }
+    /* Kursor berkedip di akhir teks ketikan */
+    .cursor:after { content: "▍"; animation: bl 1s steps(1) infinite; color: var(--cy); }
+    @keyframes bl { 50% { opacity: 0; } }
+
+    /* ---------- 6. MENU TAB DI ATAS ---------- */
+    .tab {
+      padding: .5rem .8rem; border-radius: .6rem; font-size: .8rem; font-weight: 700;
+      color: var(--mut); white-space: nowrap; transition: .2s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tab:hover { color: #fff; }
+    .tab.on {                                       /* tab yang sedang aktif */
+      color: #001;
+      background: linear-gradient(135deg, #38bdf8, #22d3ee);
+      box-shadow: 0 0 16px rgba(34,211,238,.6);
+    }
+
+    /* ---------- 7. TOMBOL (efek 3D, tenggelam saat ditekan) ---------- */
+    .btn {
+      display: inline-flex; gap: .5rem; align-items: center;
+      padding: .7rem 1.3rem; border-radius: .7rem; font-weight: 800; font-size: .85rem;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff;
+      box-shadow: 0 4px 0 #075985, 0 0 18px rgba(14,165,233,.45);
+      transition: .15s; cursor: pointer;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #075985; }
+
+    /* ---------- 8. PERPINDAHAN HALAMAN (view) ---------- */
+    .view { display: none; animation: in .45s ease; }   /* disembunyikan dulu */
+    .view.show { display: block; }                       /* yang aktif ditampilkan */
+    @keyframes in { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+
+    /* ---------- 9. KODE, TABEL, BAR, CHIP ---------- */
+    pre {                                           /* kotak contoh kode */
+      background: #010409; border: 1px solid rgba(56,189,248,.25);
+      border-radius: .7rem; padding: 1rem; overflow-x: auto;
+      font: 12.5px/1.6 'JetBrains Mono', monospace; color: #9fd8ff;
+    }
+    code.k {                                        /* kode kecil di dalam kalimat */
+      background: #0b1b33; color: var(--cy); padding: 1px 6px; border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace; font-size: .85em;
+    }
+    table { width: 100%; font-size: .8rem; border-collapse: collapse; }
+    th { color: var(--b); font-family: 'JetBrains Mono'; text-align: left; }
+    td, th { padding: .5rem .6rem; border-bottom: 1px solid rgba(56,189,248,.15); }
+
+    .bar {                                          /* batang di simulator */
+      height: 10px; border-radius: 9px;
+      background: linear-gradient(90deg, #0369a1, #22d3ee);
+      box-shadow: 0 0 10px #0ea5e9; transition: width .35s;
+    }
+    .chip {                                         /* tombol kecil bulat (filter, tab kode) */
+      padding: .3rem .7rem; border-radius: 99px; font: 700 .72rem 'JetBrains Mono';
+      border: 1px solid rgba(56,189,248,.3); color: var(--mut); cursor: pointer;
+    }
+    .chip.on { background: #0c4a6e; color: #fff; border-color: var(--b); }
+
+    /* ---------- 10. FORM & KUIS ---------- */
+    .inp {                                          /* kotak isian */
+      width: 100%; padding: .8rem 1rem; border-radius: .7rem;
+      background: #010409; border: 1px solid rgba(56,189,248,.3);
+      color: #fff; outline: none; font-size: .9rem;
+    }
+    .inp:focus { border-color: var(--cy); box-shadow: 0 0 14px rgba(34,211,238,.4); }
+    .opt {                                          /* pilihan jawaban kuis */
+      display: block; width: 100%; text-align: left; padding: .55rem .8rem;
+      margin-top: .4rem; border-radius: .6rem;
+      border: 1px solid rgba(56,189,248,.25); font-size: .82rem;
+    }
+    .opt:hover { border-color: var(--b); }
+    .opt.ok { background: #064e3b; border-color: #10b981; }   /* jawaban benar */
+    .opt.no { background: #4c0519; border-color: #f43f5e; }   /* jawaban salah */
+  </style>
+</head>
+
+<body class="relative min-h-screen">
+
+  <!-- ============================================================
+       BAGIAN A: LATAR BELAKANG (grid + scanline)
+       ============================================================ -->
+  <div class="grid-bg"></div>
+  <div class="scan"></div>
+
+
+  <!-- ============================================================
+       BAGIAN B: HEADER (logo + menu tab)
+       Untuk ganti nama / jurusan, ubah teks di sini.
+       Tombol tab memanggil go('nama-halaman').
+       ============================================================ -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-black/70 border-b border-sky-400/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Logo + nama -->
+      <a href="#" onclick="go('profil'); return false" class="flex items-center gap-2.5">
+        <span class="w-10 h-10 rounded-xl grid place-items-center font-mono font-extrabold text-black bg-gradient-to-br from-sky-400 to-cyan-300 shadow-[0_0_18px_#22d3ee]">NP</span>
+        <span>
+          <b class="block text-white leading-none">Nabilah Pratiwi.S</b>
+          <span class="font-mono text-[11px] text-sky-400">UNHAS • Teknik Informatika</span>
+        </span>
+      </a>
+
+      <!-- Menu tab -->
+      <nav class="flex gap-1 p-1 rounded-xl border border-sky-400/20 bg-black/50 overflow-x-auto">
+        <button class="tab on" data-v="profil"  onclick="go('profil')"><i class="fa-solid fa-user mr-1"></i>Profil</button>
+        <button class="tab"    data-v="tulisan" onclick="go('tulisan')"><i class="fa-solid fa-book-open mr-1"></i>Tulisan</button>
+        <button class="tab"    data-v="proyek"  onclick="go('proyek')"><i class="fa-solid fa-folder-open mr-1"></i>Proyek</button>
+        <button class="tab"    data-v="pesan"   onclick="go('pesan')"><i class="fa-solid fa-terminal mr-1"></i>Pesan</button>
+      </nav>
+    </div>
+  </header>
+
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 pt-8 pb-24 space-y-10">
+
+    <!-- ============================================================
+         BAGIAN C: HERO (banner perkenalan, selalu tampil di atas)
+         - Teks ketikan diatur di JS (bagian "efek mengetik")
+         - Foto: ganti nama file di src="..." jika fotonya berbeda
+         ============================================================ -->
+    <section class="card p-6 sm:p-8">
+      <div class="flex flex-col md:flex-row items-center gap-8">
+
+        <!-- Kolom kiri: teks -->
+        <div class="flex-1 text-center md:text-left">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-sky-400/40 bg-sky-400/10 font-mono text-xs font-bold text-sky-300">
+            <span class="w-2 h-2 rounded-full bg-cyan-300 animate-ping"></span>S1 TEKNIK INFORMATIKA • UNHAS
+          </span>
+
+          <h1 class="glitch mt-4 text-3xl sm:text-5xl font-extrabold text-white">
+            Nabilah Pratiwi. S
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300">(Nabila)</span>
+          </h1>
+
+          <!-- Teks yang mengetik sendiri -->
+          <p class="mt-4 font-mono text-sm sm:text-base text-cyan-300 min-h-[1.6em]">
+            <span class="mut">$ </span><span id="typed" class="cursor"></span>
+          </p>
+          <p class="mt-2 text-sm mut">Mahasiswa Semester 3 Teknik Informatika Universitas Hasanuddin</p>
+
+          <!-- Tombol aksi -->
+          <!-- <div class="mt-6 flex flex-wrap gap-3 justify-center md:justify-start">
+            <button class="btn" onclick="go('proyek')"><i class="fa-solid fa-code"></i>Lihat Proyek</button>
+            <button class="btn" onclick="go('complexity')" style="background:#0b1b33; box-shadow:0 4px 0 #082f49, 0 0 14px rgba(56,189,248,.3)">
+              <i class="fa-solid fa-microchip"></i>Lab Complexity
+            </button>
+          </div> -->
+        </div>
+
+        <!-- Kolom kanan: foto profil (jika foto tidak ada, tampil inisial "NP") -->
+        <div class="text-center">
+          <div class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-3xl p-[3px] bg-gradient-to-br from-sky-400 via-cyan-300 to-blue-700 shadow-[0_0_40px_rgba(14,165,233,.55)]">
+            <div class="w-full h-full rounded-[1.3rem] overflow-hidden bg-[#03060d] grid place-items-center font-mono text-5xl font-extrabold text-sky-400">
+              NP
+              <!-- <img src="images/Foto_Nabilah_Pratiwi.jpeg" alt="Foto Nabilah Pratiwi. S"
+                   class="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] object-cover rounded-[1.3rem]"
+                   onerror="this.remove()"> -->
+            </div>
+          </div>
+          <p class="mt-3 font-mono text-xs font-bold text-sky-400"><i class="fa-solid fa-location-dot mr-1"></i>Gowa, Sulawesi Selatan</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         HALAMAN 1: PROFIL
+         id="v-profil" → dipanggil lewat go('profil')
+         Isi: biodata, media sosial, sorotan unggulan
+         ============================================================ -->
+    <section id="v-profil" class="view show space-y-8">
+
+      <div>
+        <span class="lbl">Identitas Mahasiswa</span>
+        <h2 class="t mt-1">Profil &amp; Biodata</h2>
+      </div>
+
+      <!-- ---------- Kartu biodata (4 kartu) ---------- -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5">
+          <p class="lbl">Nama Lengkap</p>
+          <p class="mt-2 font-extrabold text-white">Nabilah Pratiwi. S</p>
+          <p class="text-xs mut mt-1">Panggilan: Nabilah</p>
+        </div>
+        <div class="card p-5">
+          <p class="lbl">Program Studi</p>
+          <p class="mt-2 font-extrabold text-white">S1 Teknik Informatika</p>
+          <p class="text-xs mut mt-1">Universitas Hasanuddin</p>
+        </div>
+        <div class="card p-5">
+          <p class="lbl">Domisili</p>
+          <p class="mt-2 font-extrabold text-white">Gowa / Makassar</p>
+          <p class="text-xs mut mt-1">Sulawesi Selatan, Indonesia</p>
+        </div>
+        <div class="card p-5">
+          <p class="lbl">Fokus Minat</p>
+          <p class="mt-2 font-extrabold text-white">Web, UI/UX &amp; IoT</p>
+          <p class="text-xs mut mt-1">Pengembangan Aplikasi &amp; Desain Antarmuka</p>
+        </div>
+      </div>
+
+      <!-- ---------- Media sosial ----------
+           Untuk menambah: salin satu blok <a>...</a>, ganti href, ikon, dan teks.
+           Cari ikon lain di https://fontawesome.com/icons -->
+      <div>
+        <span class="lbl">Connect with me</span>
+        <h3 class="text-2xl font-extrabold text-white mt-1 mb-4">Find Me on Social Media</h3>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+
+          <!-- LinkedIn -->
+          <a class="card p-5 hover:-translate-y-1" href="https://www.linkedin.com/in/nabilah-pratiwi-s-unhas1108/" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-linkedin text-3xl text-[#38a3f5]"></i>
+            <p class="font-bold text-white mt-3">LinkedIn</p>
+            <p class="text-xs mut">Professional Profile</p>
+          </a>
+
+          <!-- Instagram -->
+          <a class="card p-5 hover:-translate-y-1" href="https://www.instagram.com/nabilaaaaahp_/" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-instagram text-3xl text-sky-300"></i>
+            <p class="font-bold text-white mt-3">Instagram</p>
+            <p class="text-xs mut">@nabilaaaaahp_</p>
+          </a>
+
+          <!-- TikTok -->
+          <a class="card p-5 hover:-translate-y-1" href="https://www.tiktok.com/@nabilahsurianto" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-tiktok text-3xl text-white"></i>
+            <p class="font-bold text-white mt-3">TikTok</p>
+            <p class="text-xs mut">@nabilahsurianto</p>
+          </a>
+
+          <!-- YouTube -->
+          <a class="card p-5 hover:-translate-y-1" href="https://www.youtube.com/@nabilahsurianto2081" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-youtube text-3xl text-cyan-300"></i>
+            <p class="font-bold text-white mt-3">YouTube</p>
+            <p class="text-xs mut">My Channel</p>
+          </a>
+
+          <!-- Email -->
+          <a class="card p-5 hover:-translate-y-1" href="mailto:nabilahsurianto@gmail.com">
+            <i class="fa-solid fa-envelope text-3xl text-sky-400"></i>
+            <p class="font-bold text-white mt-3">Email</p>
+            <p class="text-xs mut">Get in Touch</p>
+          </a>
+
+          <!-- GitHub (BARU) -->
+          <a class="card p-5 hover:-translate-y-1" href="https://github.com/Nabilah3107" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-github text-3xl text-white"></i>
+            <p class="font-bold text-white mt-3">GitHub</p>
+            <p class="text-xs mut">@Nabilah3107</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- ---------- Sorotan unggulan (2 kartu besar) ---------- -->
+      <div class="card p-6 sm:p-8">
+        <span class="lbl">Featured highlights</span>
+        <h3 class="text-2xl font-extrabold text-white mt-1">Sorotan Unggulan</h3>
+        <p class="text-sm mut mt-2 mb-5">Karya dan tulisan pilihan yang merepresentasikan perjalanan dan minat saya di bidang teknologi.</p>
+
+        <div class="grid md:grid-cols-2 gap-5">
+
+          <!-- Sorotan 1: proyek TUMBUH (link keluar) -->
+          <a href="https://tumbuh-nu.vercel.app" target="_blank" rel="noopener noreferrer" class="card p-6 hover:-translate-y-1 block">
+            <div class="flex justify-between">
+              <i class="fa-solid fa-seedling text-3xl text-cyan-300"></i>
+              <span class="font-mono text-[10px] font-bold px-3 py-1 rounded-full bg-sky-400/15 text-sky-300 h-fit">FEATURED PROJECT</span>
+            </div>
+            <h4 class="text-xl font-extrabold text-white mt-4">TUMBUH</h4>
+            <p class="text-sm text-sky-400 font-semibold">Aplikasi Unggulan</p>
+            <p class="text-sm mut mt-2">Salah satu proyek unggulan saya. Kunjungi aplikasi TUMBUH untuk melihat proyek secara langsung.</p>
+            <p class="mt-4 text-xs font-bold text-cyan-300">Explore Project <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i></p>
+          </a>
+
+          <!-- Sorotan 2: materi Complexity (pindah ke halaman materi) -->
+          <button onclick="go('complexity')" class="card p-6 hover:-translate-y-1 text-left">
+            <div class="flex justify-between">
+              <i class="fa-solid fa-diagram-project text-3xl text-sky-400"></i>
+              <span class="font-mono text-[10px] font-bold px-3 py-1 rounded-full bg-sky-400/15 text-sky-300 h-fit">FEATURED WRITING</span>
+            </div>
+            <h4 class="text-xl font-extrabold text-white mt-4">Computational Complexity</h4>
+            <p class="text-sm text-sky-400 font-semibold">Tulisan &amp; Materi Pembelajaran</p>
+            <p class="text-sm mut mt-2">Kompleksitas algoritma, Big-O, simulator interaktif, contoh kode, hingga P vs NP.</p>
+            <p class="mt-4 text-xs font-bold text-cyan-300">Read My Writing <i class="fa-solid fa-arrow-right ml-1"></i></p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         HALAMAN 2: DAFTAR TULISAN
+         Untuk menambah tulisan baru: salin satu <button data-w ...>,
+         ubah judul/deskripsi, isi data-s dengan kata kunci pencarian,
+         lalu arahkan onclick ke halaman barunya.
+         ============================================================ -->
+    <section id="v-tulisan" class="view space-y-6">
+      <div class="card p-6 sm:p-8">
+        <span class="lbl">My writings</span>
+        <h2 class="t mt-1">Tulisan &amp; Materi Pembelajaran</h2>
+        <p class="text-sm mut mt-2">Kumpulan materi, pembelajaran, dan tulisan pilihan saya.</p>
+
+        <!-- Kotak pencarian (logika ada di fungsi srch() di JavaScript) -->
+        <input id="qW" oninput="srch('qW','[data-w]','emW')" class="inp mt-5" placeholder="$ cari materi atau topik..." aria-label="Cari materi">
+        <p id="emW" class="hidden text-sm text-sky-400 mt-3">Materi yang kamu cari belum ditemukan.</p>
+
+        <div class="grid md:grid-cols-2 gap-5 mt-5">
+          <!-- Kartu tulisan: Computational Complexity -->
+          <button data-w data-s="computational complexity kompleksitas algoritma big-o np automata"
+                  onclick="go('complexity')" class="card p-6 text-left hover:-translate-y-1">
+            <i class="fa-solid fa-diagram-project text-2xl text-cyan-300"></i>
+            <h3 class="font-extrabold text-lg text-white mt-4">Computational Complexity</h3>
+            <p class="text-sm mut mt-2">Big-O, simulator pertumbuhan, contoh kode, Bahasa Formal &amp; Otomata, P vs NP, dan kuis.</p>
+            <p class="text-xs font-bold text-cyan-300 mt-4">Pelajari Materi →</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         HALAMAN 3: MATERI COMPUTATIONAL COMPLEXITY
+         Terdiri dari 8 bagian (c1 sampai c8). Tiap bagian = satu
+         kotak <div class="card">, jadi mudah dipindah / dihapus.
+         ============================================================ -->
+    <section id="v-complexity" class="view space-y-6">
+
+      <button class="tab border border-sky-400/30" onclick="go('tulisan')">
+        <i class="fa-solid fa-arrow-left mr-1"></i>Kembali ke Tulisan
+      </button>
+
+      <!-- ---------- Judul materi + daftar isi ---------- -->
+      <div class="card p-6 sm:p-8">
+        <span class="lbl">Computational Complexity • Formal Language &amp; Automata</span>
+        <h2 class="t mt-2 !text-3xl sm:!text-4xl">Eksplorasi Kompleksitas Komputasi</h2>
+        <p class="mut mt-2 max-w-3xl">Panduan langkah demi langkah: dari intuisi dasar, cara menghitung, simulator interaktif, contoh kode, sampai teka-teki terbesar ilmu komputer, <b class="text-white">P vs NP</b>.</p>
+        <div class="mt-4 flex flex-wrap gap-2 font-mono text-[11px]">
+          <a class="chip" href="#c1">01 Intuisi</a>
+          <a class="chip" href="#c2">02 Notasi</a>
+          <a class="chip" href="#c3">03 Simulator</a>
+          <a class="chip" href="#c4">04 Contoh Kode</a>
+          <a class="chip" href="#c5">05 Cara Hitung</a>
+          <a class="chip" href="#c6">06 Otomata</a>
+          <a class="chip" href="#c7">07 P vs NP</a>
+          <a class="chip" href="#c8">08 Kuis</a>
+        </div>
+      </div>
+
+      <!-- ---------- 01. INTUISI: apa itu complexity? ---------- -->
+      <div id="c1" class="card p-6 sm:p-8 grid lg:grid-cols-2 gap-6 items-center">
+        <div class="space-y-3 text-sm">
+          <span class="lbl">01 • Apa itu?</span>
+          <h3 class="text-xl font-extrabold text-white">Intuisi: seberapa "mahal" sebuah solusi?</h3>
+          <p><b class="text-white">Computational Complexity</b> mempelajari berapa banyak sumber daya, terutama <b class="text-cyan-300">waktu</b> (jumlah langkah) dan <b class="text-cyan-300">ruang</b> (memori), yang dibutuhkan algoritma ketika ukuran input <code class="k">n</code> membesar.</p>
+          <p class="mut"><b class="text-white">Analogi buku telepon (1.000.000 nama):</b></p>
+          <ul class="list-disc pl-5 mut space-y-1">
+            <li>Baca dari halaman pertama sampai ketemu → sampai 1.000.000 langkah, <code class="k">O(n)</code>.</li>
+            <li>Buka tengah, tentukan kiri/kanan, ulangi → hanya sekitar 20 langkah, <code class="k">O(log n)</code>.</li>
+          </ul>
+          <p>Dua cara, hasil sama, tetapi biayanya beda ribuan kali lipat. Itulah inti analisis kompleksitas.</p>
+          <p class="mut">Bedakan <em>kompleksitas algoritma</em> (efisiensi satu metode) dengan <em>kompleksitas masalah</em> (batas terbaik yang mungkin untuk semua algoritma).</p>
+        </div>
+
+        <!-- Gambar alur: Input → Algoritma → Biaya -->
+        <svg viewBox="0 0 460 150" class="w-full rounded-xl bg-black/50 border border-sky-400/20 p-2">
+          <defs>
+            <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#22d3ee"/></marker>
+          </defs>
+          <rect x="12" y="30" width="110" height="90" rx="12" fill="#06182e" stroke="#38bdf8"/>
+          <text x="67" y="68" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">INPUT n</text>
+          <text x="67" y="90" text-anchor="middle" fill="#8aa4c2" font-size="10">data masuk</text>
+          <line x1="122" y1="75" x2="168" y2="75" stroke="#22d3ee" stroke-width="2" marker-end="url(#ar)"/>
+          <rect x="170" y="18" width="120" height="114" rx="14" fill="#082f49" stroke="#22d3ee" stroke-width="2">
+            <animate attributeName="stroke-opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/>
+          </rect>
+          <text x="230" y="60"  text-anchor="middle" fill="#fff" font-size="12" font-weight="800">ALGORITMA</text>
+          <text x="230" y="82"  text-anchor="middle" fill="#7dd3fc" font-size="10">hitung langkah T(n)</text>
+          <text x="230" y="102" text-anchor="middle" fill="#8aa4c2" font-size="10">pakai memori S(n)</text>
+          <line x1="290" y1="75" x2="336" y2="75" stroke="#22d3ee" stroke-width="2" marker-end="url(#ar)"/>
+          <rect x="338" y="30" width="110" height="90" rx="12" fill="#06182e" stroke="#38bdf8"/>
+          <text x="393" y="68"  text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">BIAYA</text>
+          <text x="393" y="90"  text-anchor="middle" fill="#22d3ee" font-size="10.5">Waktu O(f(n))</text>
+          <text x="393" y="106" text-anchor="middle" fill="#22d3ee" font-size="10.5">Ruang O(g(n))</text>
+        </svg>
+      </div>
+
+      <!-- ---------- 02. NOTASI: Big-O, Omega, Theta ---------- -->
+      <div id="c2" class="card p-6 sm:p-8 space-y-4 text-sm">
+        <span class="lbl">02 • Notasi asimtotik</span>
+        <h3 class="text-xl font-extrabold text-white">Big-O, Big-Omega (Ω) &amp; Big-Theta (Θ)</h3>
+        <p class="mut">Kita tidak menghitung detik (tergantung komputer), melainkan <em>laju pertumbuhan</em> jumlah langkah saat <code class="k">n → ∞</code>.</p>
+
+        <div class="overflow-x-auto">
+          <table>
+            <tr><th>Notasi</th><th>Arti</th><th>Definisi formal</th><th>Analogi</th></tr>
+            <tr><td class="text-cyan-300 font-mono">O(f)</td><td>Batas <b>atas</b></td><td class="font-mono">T(n) ≤ c·f(n), n ≥ n₀</td><td>"Paling lama segini"</td></tr>
+            <tr><td class="text-cyan-300 font-mono">Ω(f)</td><td>Batas <b>bawah</b></td><td class="font-mono">T(n) ≥ c·f(n), n ≥ n₀</td><td>"Minimal segini"</td></tr>
+            <tr><td class="text-cyan-300 font-mono">Θ(f)</td><td>Batas <b>ketat</b></td><td class="font-mono">c₁·f(n) ≤ T(n) ≤ c₂·f(n)</td><td>"Tepat sebesar ini"</td></tr>
+          </table>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+            <b class="text-white">Contoh pembuktian</b>
+            <p class="mut mt-1">T(n) = 3n² + 5n + 2. Untuk n ≥ 1: 3n² + 5n + 2 ≤ 3n² + 5n² + 2n² = 10n². Pilih c = 10, n₀ = 1 → <code class="k">T(n) = O(n²)</code>. Karena juga ≥ 3n², maka <code class="k">Θ(n²)</code>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+            <b class="text-white">Aturan praktis</b>
+            <ul class="list-disc pl-5 mut mt-1 space-y-1">
+              <li>Buang konstanta: 5n → n</li>
+              <li>Ambil suku terbesar: n² + n → n²</li>
+              <li>Urutan: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!</li>
+            </ul>
+          </div>
+        </div>
+        <p class="mut"><b class="text-white">Best / Average / Worst case:</b> pencarian linear → best <code class="k">Ω(1)</code> (data di indeks pertama), worst <code class="k">O(n)</code> (data tidak ada). Big-O biasanya dipakai untuk worst case.</p>
+      </div>
+
+      <!-- ---------- 03. SIMULATOR (diisi oleh fungsi sim() di JS) ---------- -->
+      <div id="c3" class="card p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="lbl">03 • Simulator interaktif</span>
+            <h3 class="text-xl font-extrabold text-white">Lihat sendiri: kapan algoritma "meledak"?</h3>
+            <p class="text-sm mut">Geser n. Estimasi waktu dengan asumsi komputer 10⁹ operasi/detik.</p>
+          </div>
+          <!-- Slider n: min/max/value bisa kamu ubah -->
+          <div class="flex items-center gap-3 bg-black/50 px-4 py-2 rounded-xl border border-sky-400/30 font-mono text-sm">
+            n = <input id="nS" type="range" min="1" max="60" value="10" class="accent-cyan-400 w-32" oninput="sim()">
+            <b id="nV" class="text-cyan-300 w-6">10</b>
+          </div>
+        </div>
+        <div id="simOut" class="space-y-3 font-mono text-xs"></div>   <!-- hasil batang diisi JS -->
+        <p id="simNote" class="text-sm text-sky-300 p-3 rounded-lg bg-sky-400/10 border border-sky-400/25"></p>
+      </div>
+
+      <!-- ---------- 04. CONTOH KODE (isi tab ada di array "codes" di JS) ---------- -->
+      <div id="c4" class="card p-6 sm:p-8 space-y-4">
+        <span class="lbl">04 • Contoh kode</span>
+        <h3 class="text-xl font-extrabold text-white">Setiap kelas kompleksitas, satu contoh nyata</h3>
+        <div id="codeTabs" class="flex flex-wrap gap-2"></div>
+        <div id="codeBox" class="space-y-3 text-sm"></div>
+      </div>
+
+      <!-- ---------- 05. CARA MENGHITUNG ---------- -->
+      <div id="c5" class="card p-6 sm:p-8 space-y-4 text-sm">
+        <span class="lbl">05 • Cara menghitung</span>
+        <h3 class="text-xl font-extrabold text-white">Resep menganalisis kode</h3>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+            <b class="text-cyan-300 font-mono">1. Berurutan → tambah</b>
+            <p class="mut mt-1">Blok O(n) lalu O(n²) = O(n + n²) = <code class="k">O(n²)</code>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+            <b class="text-cyan-300 font-mono">2. Bersarang → kali</b>
+            <p class="mut mt-1">Loop n di dalam loop n = n × n = <code class="k">O(n²)</code>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+            <b class="text-cyan-300 font-mono">3. Dibagi dua → log</b>
+            <p class="mut mt-1">Ukuran masalah dipotong setengah tiap langkah = <code class="k">O(log n)</code>.</p>
+          </div>
+        </div>
+
+        <p class="text-white font-bold">Contoh langkah demi langkah:</p>
+<pre>function demo(arr) {            // n = arr.length
+  let s = 0;                    // 1 langkah
+  for (let i=0;i&lt;n;i++) s+=arr[i];   // n langkah
+  for (let i=0;i&lt;n;i++)               // n kali
+    for (let j=0;j&lt;n;j++)             //   n kali
+      s += arr[i]*arr[j];       // n·n = n² langkah
+  return s;
+}
+// T(n) = 1 + n + n² → buang konstanta &amp; suku kecil → O(n²)</pre>
+
+        <p class="text-white font-bold mt-2">Rekurens (Merge Sort):</p>
+        <p class="mut"><code class="k">T(n) = 2·T(n/2) + n</code> → ada log₂n level, tiap level total kerja n → <code class="k">Θ(n log n)</code> (Master Theorem).</p>
+      </div>
+
+      <!-- ---------- 06. BAHASA FORMAL & OTOMATA ---------- -->
+      <div id="c6" class="card p-6 sm:p-8 space-y-4 text-sm">
+        <span class="lbl">06 • Bahasa Formal &amp; Otomata</span>
+        <h3 class="text-xl font-extrabold text-white">Masalah keputusan = uji keanggotaan string</h3>
+        <p class="mut">Setiap <em>decision problem</em> (jawaban ya/tidak) dapat ditulis sebagai: apakah string <code class="k">w ∈ L</code>? Mesin (otomata) adalah model formal untuk menghitung biaya jawabannya.</p>
+
+        <div class="overflow-x-auto">
+          <table>
+            <tr><th>Tipe Chomsky</th><th>Bahasa</th><th>Mesin</th><th>Contoh bahasa</th><th>Biaya mengenali</th></tr>
+            <tr><td>3</td><td>Regular</td><td>DFA / NFA</td><td class="font-mono">a*b*, string berakhiran "01"</td><td class="font-mono text-cyan-300">O(n), ruang O(1)</td></tr>
+            <tr><td>2</td><td>Context-Free</td><td>PDA</td><td class="font-mono">aⁿbⁿ, kurung seimbang</td><td class="font-mono text-cyan-300">O(n³) umum (CYK)</td></tr>
+            <tr><td>1</td><td>Context-Sensitive</td><td>LBA</td><td class="font-mono">aⁿbⁿcⁿ</td><td class="font-mono text-cyan-300">PSPACE</td></tr>
+            <tr><td>0</td><td>Recursively Enumerable</td><td>Mesin Turing</td><td class="font-mono">Halting Problem</td><td class="font-mono text-cyan-300">Bisa undecidable</td></tr>
+          </table>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <b class="text-white">Contoh DFA: "string biner genap jumlah 1"</b>
+<pre>state: GENAP(awal, final) ⇄ GANJIL
+baca '1' → pindah state; baca '0' → tetap
+Input 1011 → GENAP→GANJIL→GANJIL→GENAP→GANJIL ✗
+Input 1001 → GENAP→GANJIL→GANJIL→GANJIL→GENAP ✓
+Cukup 1 pass, memori 1 state → O(n) waktu, O(1) ruang</pre>
+          </div>
+          <div class="mut">
+            <b class="text-white">Mengapa penting?</b>
+            <p class="mt-2">Mesin Turing <b>deterministik</b> (DTM) mendefinisikan kelas <b class="text-cyan-300">P</b>; mesin Turing <b>non-deterministik</b> (NTM, boleh "menebak" semua cabang sekaligus) mendefinisikan kelas <b class="text-cyan-300">NP</b>. Jadi definisi P &amp; NP berakar langsung pada teori otomata.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 07. P, NP, NP-HARD, NP-COMPLETE ---------- -->
+      <div id="c7" class="card p-6 sm:p-8 space-y-5 text-sm">
+        <span class="lbl">07 • Kelas masalah</span>
+        <h3 class="text-xl font-extrabold text-white">P, NP, NP-Hard &amp; NP-Complete</h3>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <!-- Diagram Venn -->
+          <svg viewBox="0 0 340 250" class="lg:col-span-5 w-full rounded-xl bg-black/50 border border-sky-400/20 p-2">
+            <ellipse cx="170" cy="120" rx="150" ry="104" fill="rgba(2,132,199,.10)" stroke="#0ea5e9" stroke-dasharray="5 3"/>
+            <text x="170" y="30" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">NP-Hard</text>
+            <ellipse cx="150" cy="156" rx="112" ry="74" fill="rgba(14,165,233,.16)" stroke="#38bdf8" stroke-width="2"/>
+            <text x="120" y="108" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="800">NP</text>
+            <ellipse cx="215" cy="120" rx="54" ry="40" fill="rgba(34,211,238,.28)" stroke="#22d3ee" stroke-width="2">
+              <animate attributeName="fill-opacity" values="1;.5;1" dur="2.4s" repeatCount="indefinite"/>
+            </ellipse>
+            <text x="215" y="118" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">NP-Complete</text>
+            <text x="215" y="132" text-anchor="middle" fill="#a5f3fc" font-size="8">SAT, TSP</text>
+            <ellipse cx="108" cy="170" rx="50" ry="34" fill="rgba(56,189,248,.3)" stroke="#7dd3fc" stroke-width="2"/>
+            <text x="108" y="168" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">P</text>
+            <text x="108" y="182" text-anchor="middle" fill="#bae6fd" font-size="8">Sort, BFS</text>
+            <text x="170" y="238" text-anchor="middle" fill="#8aa4c2" font-size="9">(jika P ≠ NP — dugaan yang dipercaya mayoritas ahli)</text>
+          </svg>
+
+          <!-- Penjelasan 4 kelas -->
+          <div class="lg:col-span-7 grid sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+              <b class="text-cyan-300 font-mono">P</b>
+              <p class="mut mt-1">Bisa <b class="text-white">dipecahkan</b> cepat (waktu polinomial, O(nᵏ)) oleh mesin deterministik. <i>Contoh:</i> Binary Search, Merge Sort, Dijkstra, cek bilangan genap.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+              <b class="text-cyan-300 font-mono">NP</b>
+              <p class="mut mt-1">Jawabannya bisa <b class="text-white">diverifikasi</b> cepat. P ⊆ NP. <i>Contoh:</i> Sudoku terisi → cek semua baris/kolom/kotak cepat.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+              <b class="text-cyan-300 font-mono">NP-Hard</b>
+              <p class="mut mt-1">Minimal sesulit semua masalah NP (semua NP bisa direduksi ke sini). Tidak harus di NP. <i>Contoh:</i> Halting Problem, TSP versi optimasi.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+              <b class="text-cyan-300 font-mono">NP-Complete</b>
+              <p class="mut mt-1">Irisan <b class="text-white">NP ∩ NP-Hard</b>, yang tersulit di NP. <i>Contoh:</i> SAT (Cook-Levin), 3-SAT, Vertex Cover, Hamiltonian Cycle, Subset Sum.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <b class="text-white">Menyelesaikan vs memverifikasi (Subset Sum)</b>
+<pre>Himpunan {3, 34, 4, 12, 5, 2}, target = 9. Adakah subset berjumlah 9?
+CARI    : coba 2⁶ = 64 subset → O(2ⁿ)  (sulit)
+VERIFIKASI "{4, 5}": 4 + 5 = 9 ✓ → O(n)   (mudah)</pre>
+          </div>
+          <div>
+            <b class="text-white">Reduksi polinomial (A ≤ₚ B)</b>
+<pre>Jika masalah A dapat diubah ke masalah B
+dalam waktu polinomial, maka:
+  B mudah  ⇒ A mudah
+  A sulit  ⇒ B sulit
+Cara membuktikan NP-Complete:
+ 1) tunjukkan masalah ∈ NP
+ 2) reduksi dari masalah NP-Complete yang sudah ada</pre>
+          </div>
+        </div>
+
+        <p class="mut p-4 rounded-xl border border-cyan-300/30 bg-cyan-300/5">
+          <i class="fa-solid fa-trophy text-cyan-300 mr-1"></i>
+          <b class="text-white">P vs NP</b> adalah salah satu dari 7 Millennium Prize Problems (hadiah US$1 juta dari Clay Institute). Jika ada satu saja masalah NP-Complete yang terbukti ada di P, maka P = NP dan semua masalah NP bisa diselesaikan cepat, termasuk dampak besar bagi kriptografi.
+        </p>
+      </div>
+
+      <!-- ---------- 08. KUIS (soal ada di array "qs" di JS) ---------- -->
+      <div id="c8" class="card p-6 sm:p-8 space-y-4">
+        <span class="lbl">08 • Uji pemahaman</span>
+        <h3 class="text-xl font-extrabold text-white">Kuis kilat</h3>
+        <div id="quiz" class="grid md:grid-cols-3 gap-4 text-sm"></div>
+        <p id="quizScore" class="font-mono text-sm text-cyan-300"></p>
+        <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20 text-sm">
+          <b class="text-white"><i class="fa-solid fa-list-check text-cyan-300 mr-1"></i>Ringkasan:</b>
+          <span class="mut"> Kompleksitas = laju pertumbuhan biaya terhadap n · Big-O = batas atas, Ω = batas bawah, Θ = ketat · Polinomial ≈ praktis, eksponensial ≈ tidak praktis untuk n besar · P = cepat dipecahkan, NP = cepat diverifikasi · NP-Complete = tersulit di NP.</span>
+        </div>
+      </div>
+
+      <!-- ---------- 09. VIDEO PENJELASAN (setelah kuis) ---------- -->
+      <div id="video-complexity" class="card p-6 sm:p-8 space-y-4">
+        <span class="lbl">09 • Video pembelajaran</span>
+        <h3 class="text-xl font-extrabold text-white">Video Penjelasan Computational Complexity</h3>
+        <p class="text-sm mut">Tonton video berikut untuk memperdalam pemahaman tentang Computational Complexity.</p>
+        <div class="relative w-full overflow-hidden rounded-xl border border-sky-400/25 bg-black" style="aspect-ratio: 16 / 9;">
+          <iframe
+            class="absolute inset-0 w-full h-full"
+            src="https://www.youtube-nocookie.com/embed/53FM_dFFyD0"
+            title="Video Penjelasan Computational Complexity"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p class="text-xs mut">Jika video tidak dapat diputar, <a class="text-cyan-300 hover:text-sky-200 underline" href="https://youtu.be/53FM_dFFyD0" target="_blank" rel="noopener noreferrer">tonton langsung di YouTube ↗</a>.</p>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         HALAMAN 4: PROYEK & KARYA
+         Untuk menambah proyek: salin satu <article class="pcard ...">,
+         ubah data-cat jadi "application" atau "website", lalu edit
+         judul, deskripsi, dan link-nya.
+         ============================================================ -->
+    <section id="v-proyek" class="view space-y-6">
+
+      <!-- Header + pencarian + filter -->
+      <div class="card p-6 sm:p-8">
+        <span class="lbl">My portfolio</span>
+        <h2 class="t mt-1">Proyek &amp; Karya</h2>
+        <p class="text-sm mut mt-2 max-w-2xl">Kumpulan proyek, aplikasi, dan website yang saya kembangkan sebagai bagian dari perjalanan belajar di bidang teknologi.</p>
+
+        <input id="qP" oninput="filt()" class="inp mt-5" placeholder="$ cari nama atau deskripsi proyek..." aria-label="Cari proyek">
+
+        <div class="flex gap-2 mt-4">
+          <button class="chip on" data-f="all"         onclick="setF('all', this)">All</button>
+          <button class="chip"    data-f="application" onclick="setF('application', this)"><i class="fa-solid fa-mobile-screen-button mr-1"></i>App</button>
+          <button class="chip"    data-f="website"     onclick="setF('website', this)"><i class="fa-solid fa-globe mr-1"></i>Website</button>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center">
+        <h3 class="text-xl font-extrabold text-white">Proyek Unggulan</h3>
+        <span id="pCount" class="font-mono text-xs font-bold text-sky-400">01 PROJECT</span>
+      </div>
+
+      <!-- Kartu proyek: TUMBUH -->
+      <article data-cat="application" class="pcard card overflow-hidden">
+        <!-- Cover -->
+        <div class="relative min-h-52 grid place-items-center bg-gradient-to-br from-[#06182e] via-[#031122] to-[#0c4a6e]">
+          <div class="text-center p-8">
+            <div class="w-20 h-20 mx-auto rounded-2xl grid place-items-center bg-sky-400/10 border border-sky-400/40 shadow-[0_0_30px_rgba(34,211,238,.4)]">
+              <i class="fa-solid fa-seedling text-4xl text-cyan-300"></i>
+            </div>
+            <h3 class="text-3xl font-black text-white mt-4 tracking-widest">TUMBUH</h3>
+            <p class="font-mono text-xs text-sky-400">PROJECT SHOWCASE</p>
+          </div>
+          <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-black/50 text-sky-300 text-xs font-bold border border-sky-400/30">Featured Project</span>
+        </div>
+        <!-- Deskripsi + tombol -->
+        <div class="p-6 sm:p-8">
+          <h3 class="text-2xl font-extrabold text-white">TUMBUH</h3>
+          <p class="text-sm mut mt-3">TUMBUH merupakan salah satu proyek aplikasi yang saya kembangkan. Proyek ini menjadi bagian dari perjalanan saya dalam mengeksplorasi pengembangan teknologi dan membangun solusi digital.</p>
+          <a href="https://tumbuh-nu.vercel.app" target="_blank" rel="noopener noreferrer" class="btn mt-6">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>Kunjungi Proyek
+          </a>
+        </div>
+      </article>
+
+      <!-- Tampil kalau pencarian/filter tidak menemukan proyek -->
+      <div id="pEmpty" class="hidden card p-8 text-center border-dashed">
+        <i class="fa-solid fa-folder-open text-2xl text-sky-400"></i>
+        <h3 class="mt-3 font-extrabold text-white">Proyek tidak ditemukan</h3>
+        <p class="text-sm mut mt-1">Coba kata kunci atau kategori lain.</p>
+      </div>
+
+      <!-- Placeholder proyek berikutnya -->
+      <div class="card p-6 text-center border-dashed">
+        <i class="fa-solid fa-plus text-sky-400"></i>
+        <h3 class="font-bold text-white mt-2">More Projects Coming Soon</h3>
+        <p class="text-xs mut mt-1">Ruang untuk proyek berikutnya.</p>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         HALAMAN 5: PESAN (form kontak)
+         Validasi ada di JS (objek "rules"). Form BELUM benar-benar
+         mengirim email; sambungkan ke Formspree / EmailJS bila perlu.
+         ============================================================ -->
+    <section id="v-pesan" class="view">
+      <div class="card max-w-3xl mx-auto p-6 sm:p-10">
+        <span class="lbl">Hubungi saya</span>
+        <h2 class="t mt-1 mb-2">Kirim Pesan</h2>
+        <p class="text-sm mut mb-6">Punya pertanyaan, saran, atau ingin berkolaborasi? Kirim pesan melalui formulir berikut.</p>
+
+        <form id="cf" onsubmit="sendMsg(event)" class="space-y-4" novalidate>
+          <div>
+            <input id="f-name" class="inp" placeholder="Nama" oninput="val('name')">
+            <p id="m-name" class="text-xs font-mono mt-1 mut">Masukkan nama lengkap Anda.</p>
+          </div>
+          <div>
+            <input id="f-email" type="email" class="inp" placeholder="Email" oninput="val('email')">
+            <p id="m-email" class="text-xs font-mono mt-1 mut">Masukkan alamat email yang aktif.</p>
+          </div>
+          <div>
+            <input id="f-subject" class="inp" placeholder="Subjek Pesan" oninput="val('subject')">
+            <p id="m-subject" class="text-xs font-mono mt-1 mut">Tuliskan topik pesan Anda.</p>
+          </div>
+          <div>
+            <textarea id="f-message" rows="5" class="inp" placeholder="Isi Pesan" oninput="val('message')"></textarea>
+            <p id="m-message" class="text-xs font-mono mt-1 mut">Minimal 8 karakter.</p>
+          </div>
+          <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i>Kirim Pesan</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- ============================================================
+       NOTIFIKASI KECIL (toast) di pojok kanan bawah
+       ============================================================ -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] translate-y-24 opacity-0 transition-all duration-300 px-4 py-3 rounded-xl bg-black border border-cyan-300/60 text-cyan-200 font-mono text-xs shadow-[0_0_20px_rgba(34,211,238,.4)]"></div>
+
+
+  <script>
+    /* ============================================================
+       JAVASCRIPT — LOGIKA / FUNGSI HALAMAN
+       ============================================================ */
+
+
+    /* ---------- J1. SOROTAN KURSOR ----------
+       Menggerakkan cahaya grid mengikuti posisi mouse/jari. */
+    addEventListener('pointermove', e => {
+      document.documentElement.style.setProperty('--sx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--sy', e.clientY + 'px');
+    }, { passive: true });
+
+
+    /* ---------- J2. EFEK MENGETIK DI HERO ----------
+       Ubah / tambah kalimat di array "kata" untuk mengganti teksnya. */
+    (function () {
+      const kata = [
+        'Informatics Student @ UNHAS',
+        'Web • UI/UX • IoT Enthusiast',
+        'Exploring Computational Complexity',
+        'Building digital solutions'
+      ];
+      let idx = 0;          // kalimat ke berapa
+      let huruf = 0;        // sudah mengetik berapa huruf
+      let menghapus = false;
+      const el = document.getElementById('typed');
+
+      (function ketik() {
+        const kalimat = kata[idx];
+        el.textContent = kalimat.slice(0, huruf);
+
+        // Selesai mengetik → tunggu sebentar lalu mulai menghapus
+        if (!menghapus && huruf === kalimat.length) {
+          menghapus = true;
+          return setTimeout(ketik, 1600);
+        }
+        // Selesai menghapus → pindah ke kalimat berikutnya
+        if (menghapus && huruf === 0) {
+          menghapus = false;
+          idx = (idx + 1) % kata.length;
+        }
+        huruf += menghapus ? -1 : 1;
+        setTimeout(ketik, menghapus ? 30 : 70);   // kecepatan: 70 = ngetik, 30 = hapus
+      })();
+    })();
+
+
+    /* ---------- J3. NAVIGASI ANTAR HALAMAN ----------
+       go('profil' | 'tulisan' | 'complexity' | 'proyek' | 'pesan')
+       Menampilkan satu halaman, menyembunyikan yang lain. */
+    function go(nama) {
+      // Tampilkan halaman yang id-nya "v-<nama>"
+      document.querySelectorAll('.view').forEach(s =>
+        s.classList.toggle('show', s.id === 'v-' + nama));
+
+      // Halaman complexity dianggap bagian dari tab "tulisan"
+      const tabAktif = nama === 'complexity' ? 'tulisan' : nama;
+      document.querySelectorAll('.tab[data-v]').forEach(b =>
+        b.classList.toggle('on', b.dataset.v === tabAktif));
+
+      scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
+    /* ---------- J4. PENCARIAN & FILTER ---------- */
+
+    // Pencarian umum (dipakai di halaman Tulisan)
+    // inputId = id kotak cari, selektor = elemen yang dicari, emptyId = pesan "tidak ada"
+    function srch(inputId, selektor, emptyId) {
+      const q = document.getElementById(inputId).value.trim().toLowerCase();
+      let ditemukan = 0;
+      document.querySelectorAll(selektor).forEach(el => {
+        const cocok = !q || (el.innerText + ' ' + (el.dataset.s || '')).toLowerCase().includes(q);
+        el.classList.toggle('hidden', !cocok);
+        if (cocok) ditemukan++;
+      });
+      document.getElementById(emptyId).classList.toggle('hidden', ditemukan !== 0);
+    }
+
+    // Filter kategori proyek (All / App / Website)
+    let kategoriAktif = 'all';
+    function setF(kategori, tombol) {
+      kategoriAktif = kategori;
+      document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === tombol));
+      filt();
+    }
+
+    // Menggabungkan pencarian teks + filter kategori untuk proyek
+    function filt() {
+      const q = document.getElementById('qP').value.trim().toLowerCase();
+      let jumlah = 0;
+      document.querySelectorAll('.pcard').forEach(p => {
+        const cocok = (kategoriAktif === 'all' || p.dataset.cat === kategoriAktif)
+                   && (!q || p.innerText.toLowerCase().includes(q));
+        p.classList.toggle('hidden', !cocok);
+        if (cocok) jumlah++;
+      });
+      document.getElementById('pEmpty').classList.toggle('hidden', jumlah !== 0);
+      document.getElementById('pCount').textContent =
+        String(jumlah).padStart(2, '0') + ' PROJECT' + (jumlah === 1 ? '' : 'S');
+    }
+
+
+    /* ---------- J5. SIMULATOR KOMPLEKSITAS ----------
+       Menghitung jumlah langkah tiap kelas O(...) untuk nilai n tertentu. */
+
+    // Faktorial: 5! = 5×4×3×2×1
+    const faktorial = n => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+
+    // Format angka besar: 1.200.000 atau 1.20×10^15
+    const fmtAngka = v => v < 1e6
+      ? Math.round(v).toLocaleString('id-ID')
+      : v.toExponential(2).replace('e+', '×10^');
+
+    // Ubah detik menjadi satuan yang enak dibaca (ms, menit, tahun, dst.)
+    function fmtWaktu(s) {
+      if (s < 1e-6)  return '< 1 µs';
+      if (s < 1e-3)  return (s * 1e6).toFixed(1) + ' µs';
+      if (s < 1)     return (s * 1e3).toFixed(1) + ' ms';
+      if (s < 60)    return s.toFixed(1) + ' detik';
+      if (s < 3600)  return (s / 60).toFixed(1) + ' menit';
+      if (s < 86400) return (s / 3600).toFixed(1) + ' jam';
+      if (s < 3.15e7) return (s / 86400).toFixed(1) + ' hari';
+      if (s < 4.35e17) return (s / 3.15e7).toExponential(2).replace('e+', '×10^') + ' tahun';
+      return '> umur alam semesta';
+    }
+
+    // Dipanggil saat slider digeser: gambar ulang semua batang
+    function sim() {
+      const n = +document.getElementById('nS').value;
+      document.getElementById('nV').textContent = n;
+
+      // Daftar kelas: [nama notasi, jumlah langkah, contoh algoritma]
+      const daftar = [
+        ['O(1)',       1,                 'Konstan'],
+        ['O(log n)',   Math.log2(n) || 1, 'Binary Search'],
+        ['O(n)',       n,                 'Linear Scan'],
+        ['O(n log n)', n * Math.log2(n),  'Merge Sort'],
+        ['O(n²)',      n * n,             'Nested Loop'],
+        ['O(2ⁿ)',      Math.pow(2, n),    'Subset Brute Force'],
+        ['O(n!)',      faktorial(n),      'Permutasi / TSP brute']
+      ];
+
+      // Skala logaritmik supaya batang kecil & raksasa bisa tampil bersama
+      const maks = Math.log10(Math.max(...daftar.map(d => d[1])) + 1) || 1;
+
+      document.getElementById('simOut').innerHTML = daftar.map(([notasi, langkah, nama]) => {
+        const detik = langkah / 1e9;                                   // asumsi 10⁹ operasi/detik
+        const lebar = Math.max(2, Math.log10(langkah + 1) / maks * 100);
+        return `
+          <div>
+            <div class="flex justify-between gap-2 flex-wrap">
+              <span><b class="text-cyan-300">${notasi}</b> <span class="mut">${nama}</span></span>
+              <span class="text-white">${fmtAngka(langkah)} langkah • <span class="text-sky-300">${fmtWaktu(detik)}</span></span>
+            </div>
+            <div class="mt-1 rounded bg-sky-900/30"><div class="bar" style="width:${lebar}%"></div></div>
+          </div>`;
+      }).join('');
+
+      // Catatan yang berubah sesuai nilai n
+      document.getElementById('simNote').innerHTML =
+        n <= 12 ? 'Untuk n kecil, semua algoritma terasa cepat. Perbedaannya baru terlihat saat n membesar. Coba geser ke 40–60!'
+      : n <= 30 ? 'Perhatikan: O(2ⁿ) dan O(n!) sudah mulai terasa lambat, sementara polinomial masih hitungan milidetik.'
+      :           'Inilah <b>ledakan eksponensial</b>: O(2ⁿ) dan O(n!) butuh waktu tak praktis, sedangkan O(n log n) tetap hampir seketika. Itulah alasan P vs NP penting.';
+    }
+
+
+    /* ---------- J6. TAB CONTOH KODE ----------
+       Tiap item: [notasi, nama, kode, penjelasan]. Tambah item baru untuk contoh baru. */
+    const codes = [
+      ['O(1)', 'Konstan',
+        'function first(arr){\n  return arr[0];      // 1 langkah, berapa pun n\n}',
+        'Mengakses indeks array atau hash-map lookup: jumlah langkah tidak bergantung pada n.'],
+
+      ['O(log n)', 'Logaritmik',
+        'function binarySearch(a, x){   // a terurut\n  let lo=0, hi=a.length-1;\n  while(lo<=hi){\n    const mid=(lo+hi)>>1;\n    if(a[mid]===x) return mid;\n    a[mid]<x ? lo=mid+1 : hi=mid-1;  // buang separuh\n  }\n  return -1;\n}',
+        'Tiap iterasi membuang separuh data. 1.000.000 data hanya ≈ 20 langkah (log₂ 10⁶ ≈ 20).'],
+
+      ['O(n)', 'Linear',
+        'function max(a){\n  let m=a[0];\n  for(const v of a) if(v>m) m=v;  // lihat tiap elemen sekali\n  return m;\n}',
+        'Satu loop melewati seluruh data. Data 2× lebih banyak → waktu 2×.'],
+
+      ['O(n log n)', 'Linearitmik',
+        'function mergeSort(a){\n  if(a.length<2) return a;\n  const m=a.length>>1;\n  return merge(mergeSort(a.slice(0,m)),  // T(n/2)\n               mergeSort(a.slice(m)));   // T(n/2)\n}                                        // merge = O(n)',
+        'T(n) = 2T(n/2) + n. Batas terbaik untuk sorting berbasis perbandingan. Cepat dan praktis.'],
+
+      ['O(n²)', 'Kuadratik',
+        'function hasDuplicate(a){\n  for(let i=0;i<a.length;i++)\n    for(let j=i+1;j<a.length;j++)\n      if(a[i]===a[j]) return true;\n  return false;\n}',
+        'Loop bersarang: data 10× lebih banyak → waktu 100×. Bisa diperbaiki jadi O(n) dengan Set.'],
+
+      ['O(2ⁿ)', 'Eksponensial',
+        'function subsetSum(a, i, target){\n  if(target===0) return true;\n  if(i===a.length) return false;\n  return subsetSum(a,i+1,target-a[i])   // ambil\n      || subsetSum(a,i+1,target);       // lewati\n}',
+        'Setiap elemen punya 2 pilihan (ambil/lewati) → 2ⁿ kemungkinan. n = 50 saja sudah ≈ 10¹⁵ langkah. Contoh masalah NP-Complete.']
+    ];
+
+    let tabKode = 0;   // tab yang sedang dipilih
+
+    function drawCode() {
+      // Tombol-tombol tab
+      document.getElementById('codeTabs').innerHTML = codes.map((c, i) =>
+        `<button class="chip ${i === tabKode ? 'on' : ''}" onclick="tabKode=${i};drawCode()">${c[0]}</button>`
+      ).join('');
+
+      // Isi kode + penjelasan untuk tab aktif
+      const c = codes[tabKode];
+      document.getElementById('codeBox').innerHTML =
+        `<p><b class="text-white">${c[1]}</b> <code class="k">${c[0]}</code></p><pre></pre><p class="mut">${c[3]}</p>`;
+      document.querySelector('#codeBox pre').textContent = c[2];   // textContent = aman untuk simbol < >
+    }
+
+
+    /* ---------- J7. KUIS ----------
+       Tiap soal: [pertanyaan, [pilihan...], nomor jawaban benar (mulai dari 0)] */
+    const qs = [
+      ['Binary search pada 1.000.000 data terurut butuh sekitar…', ['1.000.000 langkah', '±20 langkah', '1.000 langkah'], 1],
+      ['Mana yang benar tentang NP?', ['Solusinya bisa diverifikasi cepat', 'Pasti tidak bisa dipecahkan', 'Sama persis dengan NP-Hard'], 0],
+      ['T(n) = 4n² + 10n + 7 adalah…', ['Θ(n)', 'Θ(n²)', 'Θ(2ⁿ)'], 1]
+    ];
+    let skor = 0, terjawab = 0;
+
+    function drawQuiz() {
+      document.getElementById('quiz').innerHTML = qs.map((q, i) => `
+        <div class="p-4 rounded-xl bg-black/40 border border-sky-400/20">
+          <b class="text-white">${i + 1}. ${q[0]}</b>
+          ${q[1].map((opsi, j) => `<button class="opt" onclick="ans(${i},${j},this)">${opsi}</button>`).join('')}
+        </div>`).join('');
+    }
+
+    // Dipanggil saat satu pilihan diklik
+    function ans(soal, pilihan, tombol) {
+      const kotak = tombol.parentElement;
+      if (kotak.dataset.d) return;               // soal sudah dijawab, abaikan
+      kotak.dataset.d = 1;
+      terjawab++;
+
+      const benar = pilihan === qs[soal][2];
+      if (benar) skor++;
+      tombol.classList.add(benar ? 'ok' : 'no');
+      if (!benar) kotak.querySelectorAll('.opt')[qs[soal][2]].classList.add('ok');   // tunjukkan jawaban benar
+
+      if (terjawab === qs.length)
+        document.getElementById('quizScore').textContent =
+          `> skor: ${skor}/${qs.length} ${skor === qs.length ? '— sempurna!' : '— coba baca ulang bagian terkait.'}`;
+    }
+
+
+    /* ---------- J8. FORM PESAN ----------
+       Aturan tiap kolom: [fungsi cek, pesan jika benar, pesan jika salah] */
+    const rules = {
+      name:    [v => v.trim().length >= 3, 'Nama valid ✓',           'Nama minimal 3 karakter.'],
+      email:   [v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), 'Format email valid ✓', 'Masukkan email yang valid.'],
+      subject: [v => v.trim().length >= 3, 'Subjek terisi ✓',        'Subjek minimal 3 karakter.'],
+      message: [v => v.trim().length >= 8, 'Pesan siap dikirim ✓',   'Isi pesan minimal 8 karakter.']
+    };
+
+    // Cek satu kolom lalu tampilkan pesannya
+    function val(kolom) {
+      const [cek, pesanOk, pesanErr] = rules[kolom];
+      const valid = cek(document.getElementById('f-' + kolom).value);
+      const m = document.getElementById('m-' + kolom);
+      m.textContent = valid ? pesanOk : pesanErr;
+      m.className = 'text-xs font-mono mt-1 ' + (valid ? 'text-emerald-400' : 'text-sky-400');
+      return valid;
+    }
+
+    // Saat tombol Kirim ditekan
+    function sendMsg(e) {
+      e.preventDefault();
+      const semuaValid = Object.keys(rules).map(val).every(Boolean);
+      if (!semuaValid) return toast('Periksa kembali data yang kamu masukkan.');
+
+      // TODO: sambungkan ke layanan email/backend agar pesan benar-benar terkirim
+      document.getElementById('cf').reset();
+      toast('Pesan disiapkan. Hubungkan form ke layanan email agar terkirim.');
+    }
+
+
+    /* ---------- J9. NOTIFIKASI (TOAST) ----------
+       toast('teks') → muncul 2,8 detik di pojok kanan bawah. */
+    let timerToast;
+    function toast(pesan) {
+      const t = document.getElementById('toast');
+      t.textContent = '> ' + pesan;
+      t.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 2800);
+    }
+
+
+    /* ---------- J10. JALANKAN SAAT HALAMAN DIBUKA ---------- */
+    drawCode();   // tampilkan tab contoh kode
+    drawQuiz();   // tampilkan soal kuis
+    sim();        // tampilkan simulator
+  </script>
+</body>
+</html>
